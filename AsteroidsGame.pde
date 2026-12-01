@@ -1,6 +1,7 @@
 Spaceship ship;
 Star[] stars;
 ArrayList<Asteroid> rocks = new ArrayList<Asteroid>();
+ArrayList<Bullet> bullets = new ArrayList<Bullet>();
 
 public void setup()
 {
@@ -24,6 +25,35 @@ public void draw()
   {
     stars[i].show();
   }
+
+  // bullets: move, show, remove old ones
+  for (int i = bullets.size() - 1; i >= 0; i--)
+  {
+    Bullet b = bullets.get(i);
+    b.move();
+    b.show();
+    if (b.isDead())
+    {
+      bullets.remove(i);
+    }
+  }
+
+  for (int i = bullets.size() - 1; i >= 0; i--)
+  {
+    for (int j = rocks.size() - 1; j >= 0; j--)
+    {
+      float d = dist((float)bullets.get(i).getX(), (float)bullets.get(i).getY(),
+                     (float)rocks.get(j).getX(), (float)rocks.get(j).getY());
+      if (d < rocks.get(j).getSize())
+      {
+        bullets.remove(i);
+        rocks.remove(j);
+        break;
+      }
+    }
+  }
+
+
   for (int i = rocks.size() - 1; i >= 0; i--)
   {
     Asteroid a = rocks.get(i);
@@ -38,6 +68,7 @@ public void draw()
       a.show();
     }
   }
+
   ship.move();
   ship.show();
 }
@@ -59,5 +90,9 @@ public void keyPressed()
   if (key == 'h' || key == 'H')
   {
     ship.hyperspace();
+  }
+  if (key == ' ')
+  {
+    bullets.add(new Bullet(ship));
   }
 }
